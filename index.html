@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPENSE LIQUIDATION TRACKER</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #ECEEF6;
+  --s1:       #FFFFFF;
+  --s2:       #F4F5FA;
+  --s3:       #EAECF4;
+  --bd:       rgba(0,0,0,0.07);
+  --bd2:      rgba(0,0,0,0.12);
+  --bd3:      rgba(0,0,0,0.20);
+  --text:     #111827;
+  --text2:    #6B7280;
+  --text3:    #9CA3AF;
+  --blue:     #3B5CF5;
+  --blue2:    #2945E0;
+  --blue-bg:  #EEF1FE;
+  --recv:     #047857;
+  --recv2:    #065F46;
+  --recv-bg:  #ECFDF5;
+  --recv-bd:  #6EE7B7;
+  --recv-txt: #065F46;
+  --exp:      #B45309;
+  --exp2:     #92400E;
+  --exp-bg:   #FFFBEB;
+  --exp-bd:   #FCD34D;
+  --exp-txt:  #92400E;
+  --green:    #059669;
+  --red:      #DC2626;
+  --gold:     #B45309;
+  --maroon:   #5C0A0A;
+  --r:        8px;
+  --r-lg:     12px;
+  --qs:       'Quicksand',system-ui,sans-serif;
+  --nav-h:    56px;
+  --crumb-h:  34px;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: system-ui,-apple-system,sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h); background: rgba(255,255,255,0.93);
+  backdrop-filter: blur(16px); border-bottom: 0.5px solid var(--bd2);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  display: flex; align-items: center; padding: 0 1.25rem; gap: 1rem;
+}
+.brand { font-family: var(--qs); font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--maroon); text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }
+.nav-pills { display: flex; gap: 3px; flex: 1; justify-content: center; }
+.nav-pill { padding: 6px 18px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; border: none; background: transparent; color: var(--text2); transition: all .14s; }
+.nav-pill:hover { color: var(--text); background: var(--s3); }
+.nav-pill.active { background: var(--blue); color: #fff; }
+.settings-btn { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 6px; background: var(--s2); border: 0.5px solid var(--bd2); color: var(--text2); font-size: 13px; cursor: pointer; transition: all .14s; white-space: nowrap; flex-shrink: 0; }
+.settings-btn:hover { color: var(--text); border-color: var(--bd3); background: var(--s3); }
+
+/* ── BREADCRUMB ── */
+.crumb-bar { position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 90; background: rgba(255,255,255,0.82); backdrop-filter: blur(8px); border-bottom: 0.5px solid var(--bd); padding: 0 1.25rem; height: var(--crumb-h); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.crumb-company { color: var(--text2); }
+.crumb-sep { color: var(--text3); }
+.crumb-trip { color: var(--blue); font-weight: 600; }
+.crumb-none { color: var(--text3); font-style: italic; }
+
+/* ── MAIN ── */
+main { max-width: 700px; margin: 0 auto; padding: calc(var(--nav-h) + var(--crumb-h) + 1.5rem) 1rem 4rem; }
+
+/* ── CARDS ── */
+.card { background: var(--s1); border: 0.5px solid var(--bd2); border-radius: var(--r-lg); padding: 1.1rem 1.25rem; margin-bottom: .85rem; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+.card-head { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text2); margin-bottom: .9rem; display: flex; justify-content: space-between; align-items: center; }
+.card-recv { background: var(--recv-bg); border: 0.5px solid var(--recv-bd); border-left: 4px solid var(--recv); box-shadow: 0 1px 4px rgba(4,120,87,0.07); }
+.card-recv .card-head { color: var(--recv-txt); }
+.card-exp { background: var(--exp-bg); border: 0.5px solid var(--exp-bd); border-left: 4px solid var(--exp); box-shadow: 0 1px 4px rgba(180,83,9,0.07); }
+.card-exp .card-head { color: var(--exp-txt); }
+
+/* ── FORM ── */
+label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+input, select { width: 100%; height: 38px; background: var(--s1); border: 0.5px solid var(--bd2); border-radius: var(--r); padding: 0 11px; font-size: 14px; color: var(--text); outline: none; transition: border .14s, box-shadow .14s; font-family: inherit; }
+input::placeholder { color: var(--text3); }
+input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,92,245,0.1); }
+select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,92,245,0.1); }
+.card-recv input, .card-recv select { background: rgba(255,255,255,0.75); border-color: var(--recv-bd); }
+.card-recv input:focus, .card-recv select:focus { border-color: var(--recv); box-shadow: 0 0 0 3px rgba(4,120,87,0.12); }
+.card-exp input, .card-exp select { background: rgba(255,255,255,0.75); border-color: var(--exp-bd); }
+.card-exp input:focus, .card-exp select:focus { border-color: var(--exp); box-shadow: 0 0 0 3px rgba(180,83,9,0.12); }
+
+/* ── BUTTONS ── */
+button { height: 38px; border-radius: var(--r); border: 0.5px solid var(--bd2); background: var(--s2); color: var(--text); font-size: 13px; cursor: pointer; padding: 0 15px; transition: all .14s; font-family: inherit; white-space: nowrap; }
+button:hover { background: var(--s3); border-color: var(--bd3); }
+.btn-blue  { background: var(--blue);  border-color: var(--blue);  color: #fff; font-weight: 600; }
+.btn-blue:hover { background: var(--blue2); border-color: var(--blue2); }
+.btn-recv  { background: var(--recv);  border-color: var(--recv);  color: #fff; font-weight: 600; }
+.btn-recv:hover { background: var(--recv2); border-color: var(--recv2); }
+.btn-exp   { background: var(--exp);   border-color: var(--exp);   color: #fff; font-weight: 600; }
+.btn-exp:hover  { background: var(--exp2);  border-color: var(--exp2); }
+.btn-ghost { background: transparent; color: var(--text2); border-color: transparent; height: 30px; padding: 0 10px; font-size: 12px; }
+.btn-ghost:hover { color: var(--text); background: var(--s3); }
+.btn-danger { background: transparent; color: var(--red); border-color: transparent; height: 28px; padding: 0 8px; font-size: 12px; }
+.btn-danger:hover { background: #FEE2E2; color: #B91C1C; }
+.btn-print { display: flex; align-items: center; gap: 6px; background: var(--maroon); border-color: var(--maroon); color: #fff; font-weight: 600; font-size: 13px; }
+.btn-print:hover { background: #7A0F0F; border-color: #7A0F0F; }
+
+/* ── LAYOUT ── */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { margin-bottom: .85rem; }
+
+/* ── AMOUNTS ── */
+.mono        { font-family: var(--qs); font-weight: 700; }
+.amount-recv { font-family: var(--qs); font-weight: 700; color: var(--green); }
+.amount-exp  { font-family: var(--qs); font-weight: 700; color: var(--red); }
+.amount-bal  { font-family: var(--qs); font-weight: 700; color: var(--gold); }
+.amount-bal.negative { color: var(--red); }
+
+/* ── BADGES ── */
+.badge { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; display: inline-block; }
+.badge-recv { background: #D1FAE5; color: #065F46; }
+.badge-exp  { background: #FEF3C7; color: #92400E; }
+
+/* ── TRANSACTIONS ── */
+.txn { display: flex; justify-content: space-between; align-items: flex-start; padding: 11px 0; border-bottom: 0.5px solid var(--bd); font-size: 13px; }
+.txn:last-child { border-bottom: none; }
+.txn-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* ── FILTER BAR ── */
+.filter-row { display: flex; gap: 7px; margin-bottom: .85rem; flex-wrap: wrap; align-items: center; }
+.filter-row select { height: 32px; width: auto; flex: 1; min-width: 110px; font-size: 12px; }
+.filter-row button { height: 32px; font-size: 12px; }
+
+/* ── METRICS ── */
+.metrics-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: .85rem; }
+.metric { background: var(--s1); border: 0.5px solid var(--bd2); border-radius: var(--r-lg); padding: .9rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.metric-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--text2); margin-bottom: 6px; }
+.metric-value { font-size: 20px; }
+
+/* ── CAT BREAKDOWN ── */
+.cat-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 0.5px solid var(--bd); }
+.cat-row:last-child { border-bottom: none; }
+.cat-bar-wrap { flex: 1; margin: 0 14px; height: 4px; background: var(--s3); border-radius: 2px; overflow: hidden; }
+.cat-bar { height: 100%; background: var(--blue); border-radius: 2px; transition: width .4s; }
+
+/* ── HISTORY ── */
+.hist-item { padding: 12px 0; border-bottom: 0.5px solid var(--bd); }
+.hist-item:last-child { border-bottom: none; }
+.hist-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hist-name { font-weight: 600; font-size: 14px; color: var(--text); }
+.hist-co { font-size: 11px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: .06em; }
+.hist-amounts { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+.hist-amt { font-size: 12px; color: var(--text2); }
+.hist-amt span { font-family: var(--qs); font-weight: 700; font-size: 13px; }
+.hist-view { font-size: 12px; color: var(--blue); cursor: pointer; font-weight: 600; white-space: nowrap; }
+.hist-view:hover { text-decoration: underline; }
+.hist-txn-count { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── SETTINGS ── */
+.trip-item { padding: 10px 0; border-bottom: 0.5px solid var(--bd); }
+.trip-item:last-child { border-bottom: none; }
+.trip-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.trip-link { cursor: pointer; font-weight: 500; color: var(--text); font-size: 13px; }
+.trip-link:hover { color: var(--blue); }
+.trip-stats { font-size: 11px; color: var(--text2); margin-top: 3px; font-family: var(--qs); font-weight: 600; }
+.company-section { margin-bottom: 1rem; }
+.company-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); padding-bottom: 6px; border-bottom: 1px solid var(--bd2); margin-bottom: 4px; }
+.pill { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+.pill-active { background: var(--blue-bg); color: var(--blue); }
+
+/* ── DRAWER ── */
+.drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.32); backdrop-filter: blur(3px); z-index: 200; display: none; opacity: 0; transition: opacity .2s; justify-content: flex-end; }
+.drawer-overlay.open { display: flex; opacity: 1; }
+.drawer { width: 380px; max-width: 95vw; height: 100%; background: var(--s1); border-left: 0.5px solid var(--bd2); box-shadow: -4px 0 24px rgba(0,0,0,0.1); display: flex; flex-direction: column; transform: translateX(100%); transition: transform .22s cubic-bezier(.32,.72,0,1); }
+.drawer-overlay.open .drawer { transform: translateX(0); }
+.drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--bd2); }
+.drawer-title { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+.drawer-close { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 0.5px solid var(--bd2); background: var(--s2); color: var(--text2); cursor: pointer; font-size: 16px; }
+.drawer-close:hover { color: var(--text); background: var(--s3); }
+.drawer-tabs { display: flex; gap: 2px; padding: .7rem 1.25rem .4rem; border-bottom: 0.5px solid var(--bd); }
+.drawer-tab { padding: 5px 13px; border-radius: 5px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); border: none; background: transparent; font-family: inherit; }
+.drawer-tab:hover { color: var(--text); background: var(--s3); }
+.drawer-tab.active { background: var(--blue); color: #fff; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; }
+.drawer-section { margin-bottom: 1rem; }
+.ds-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); margin-bottom: .5rem; }
+
+/* ── MISC ── */
+.empty { font-size: 13px; color: var(--text3); padding: 6px 0; }
+.section-divider { border: none; border-top: 0.5px solid var(--bd2); margin: .75rem 0; }
+.dash-trip-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dash-trip-row select { width: auto; flex: 1; min-width: 200px; }
+
+/* ── PRINT STYLES ── */
+@media print {
+  nav, .crumb-bar, .drawer-overlay, #page-log, #page-history,
+  .btn-print, .dash-trip-row { display: none !important; }
+  body { background: #fff; font-size: 13px; }
+  main { padding: 0 !important; max-width: 100%; }
+  #page-dashboard { display: block !important; }
+  .card { box-shadow: none; border: 0.5px solid #ccc; break-inside: avoid; }
+  .metrics-grid { grid-template-columns: repeat(3,1fr); }
+  #print-header { display: block !important; }
+  .cat-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+#print-header {
+  display: none;
+  font-family: var(--qs); margin-bottom: 1.5rem;
+}
+#print-header h2 { font-size: 18px; color: var(--maroon); font-weight: 700; }
+#print-header p { font-size: 12px; color: var(--text2); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Expense Liquidation Tracker</div>
+  <div class="nav-pills">
+    <button class="nav-pill active" data-page="log">Log</button>
+    <button class="nav-pill" data-page="dashboard">Dashboard</button>
+    <button class="nav-pill" data-page="history">History</button>
+  </div>
+  <button class="settings-btn" id="openSettings">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="opacity:.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<div class="crumb-bar" id="crumbBar">
+  <span class="crumb-none">No active trip — open Settings to get started</span>
+</div>
+
+<main>
+  <!-- LOG -->
+  <div id="page-log">
+    <div class="card card-recv">
+      <div class="card-head">💰 Money Received</div>
+      <div class="row2">
+        <div class="field"><label>Amount (PHP)</label><input type="number" id="recvAmt" placeholder="0.00"></div>
+        <div class="field"><label>From / Note</label><input type="text" id="recvNote" placeholder="e.g. Boss GCash"></div>
+      </div>
+      <div class="field"><label>Date</label><input type="date" id="recvDate"></div>
+      <button class="btn-recv" id="addRecv" style="width:100%;">+ Add Received</button>
+    </div>
+
+    <div class="card card-exp">
+      <div class="card-head">🧾 Expense</div>
+      <div class="row2">
+        <div class="field"><label>Amount (PHP)</label><input type="number" id="expAmt" placeholder="0.00"></div>
+        <div class="field"><label>Category</label><select id="expCat"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Note</label><input type="text" id="expNote" placeholder="e.g. Grab to airport"></div>
+        <div class="field"><label>Date</label><input type="date" id="expDate"></div>
+      </div>
+      <button class="btn-exp" id="addExp" style="width:100%;">+ Add Expense</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        Transactions
+        <span id="txnCount" style="font-size:11px;font-weight:500;color:var(--text3);text-transform:none;letter-spacing:0;"></span>
+      </div>
+      <div class="filter-row">
+        <select id="filterType">
+          <option value="all">All types</option>
+          <option value="received">Received only</option>
+          <option value="expense">Expenses only</option>
+        </select>
+        <select id="filterCat"><option value="all">All categories</option></select>
+        <select id="sortBy">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="amount-desc">Highest amount</option>
+          <option value="amount-asc">Lowest amount</option>
+        </select>
+        <button class="btn-ghost" id="clearFilters">Clear</button>
+      </div>
+      <div id="txnList"><p class="empty">No transactions yet.</p></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" style="display:none;">
+    <div id="print-header">
+      <h2 id="printTitle"></h2>
+      <p id="printMeta"></p>
+    </div>
+    <div class="card">
+      <div class="dash-trip-row">
+        <span style="font-size:12px;color:var(--text2);white-space:nowrap;font-weight:600;">Viewing trip</span>
+        <select id="dashTripSelect"></select>
+        <button class="btn-print" id="printBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Save as PDF
+        </button>
+      </div>
+    </div>
+    <div id="dashContent"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="page-history" style="display:none;">
+    <div class="card">
+      <div class="card-head">All Trips</div>
+      <div id="histList"><p class="empty">No trips recorded yet.</p></div>
+    </div>
+  </div>
+</main>
+
+<!-- SETTINGS DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Settings</span>
+      <button class="drawer-close" id="closeSettings">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-stab="companies">Companies</button>
+      <button class="drawer-tab" data-stab="trips">Trips</button>
+      <button class="drawer-tab" data-stab="categories">Categories</button>
+    </div>
+    <div class="drawer-body">
+      <div id="stab-companies">
+        <div class="drawer-section">
+          <div class="ds-label">New Company</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="newCompanyName" placeholder="e.g. Dayon Group Inc.">
+            <button class="btn-blue" id="addCompany">Add</button>
+          </div>
+        </div>
+        <hr class="section-divider">
+        <div class="ds-label">All Companies</div>
+        <div id="companyList"><p class="empty">No companies yet.</p></div>
+      </div>
+      <div id="stab-trips" style="display:none;">
+        <div class="drawer-section">
+          <div class="ds-label">New Trip</div>
+          <div class="field"><label>Company</label><select id="newTripCompany"></select></div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="newTripName" placeholder="e.g. Cebu – CPA meeting, June 2026">
+            <button class="btn-blue" id="addTrip">Create</button>
+          </div>
+        </div>
+        <hr class="section-divider">
+        <div class="ds-label">All Trips</div>
+        <div id="tripList"><p class="empty">No trips yet.</p></div>
+      </div>
+      <div id="stab-categories" style="display:none;">
+        <div class="drawer-section">
+          <div class="ds-label">Add Category</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="newCat" placeholder="e.g. Entertainment">
+            <button class="btn-blue" id="addCat">Add</button>
+          </div>
+        </div>
+        <hr class="section-divider">
+        <div class="ds-label">Categories <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--text3);">(shared across all trips)</span></div>
+        <div id="catList"><p class="empty">No categories.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+  var DEFAULT_CATS=["Transpo","Food","Hotel","Flight","Other"];
+  var STORE_KEY="elt-v2";
+  var state={companies:{},trips:{},activeTripId:null,dashTripId:null,categories:DEFAULT_CATS.slice()};
+  var chartInstance=null;
+
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function today(){ return new Date().toISOString().slice(0,10); }
+  function save(){ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }
+
+  function load(){
+    try{
+      var raw=localStorage.getItem(STORE_KEY)||localStorage.getItem("elt-v1")||localStorage.getItem("tbet-v1")||localStorage.getItem("travel-liquidation-v3");
+      if(raw){
+        var p=JSON.parse(raw);
+        state.companies=p.companies||{};
+        state.trips=p.trips||{};
+        state.activeTripId=p.activeTripId||null;
+        state.dashTripId=p.dashTripId||null;
+        state.categories=(p.categories&&p.categories.length)?p.categories:DEFAULT_CATS.slice();
+      }
+    }catch(e){}
+    if(!Object.keys(state.companies).length&&Object.keys(state.trips).length){
+      var mid=uid(); state.companies[mid]={id:mid,name:"My Company"};
+      Object.keys(state.trips).forEach(function(tid){ if(!state.trips[tid].companyId) state.trips[tid].companyId=mid; });
+    }
+    if(!state.activeTripId||!state.trips[state.activeTripId]){
+      var tids=Object.keys(state.trips); state.activeTripId=tids.length?tids[0]:null;
+    }
+    if(!state.dashTripId||!state.trips[state.dashTripId]) state.dashTripId=state.activeTripId;
+    render();
+  }
+
+  function peso(n){ n=Number(n)||0; return "₱"+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtDate(d){ if(!d) return ""; var p=d.split("-"); return p[1]+"/"+p[2]+"/"+p[0].slice(2); }
+  function activeTrip(){ return state.trips[state.activeTripId]; }
+  function dashTrip(){ return state.trips[state.dashTripId]||activeTrip(); }
+  function companyName(cid){ return(state.companies[cid]&&state.companies[cid].name)||""; }
+  function tripsForCompany(cid){ return Object.keys(state.trips).filter(function(tid){ return state.trips[tid].companyId===cid; }); }
+  function totals(trip){
+    var recv=trip.received.reduce(function(s,r){ return s+Number(r.amount); },0);
+    var exp=trip.expenses.reduce(function(s,e){ return s+Number(e.amount); },0);
+    return{recv:recv,exp:exp,balance:recv-exp};
+  }
+  function byCategory(trip){
+    var m={};
+    trip.expenses.forEach(function(e){ m[e.category]=(m[e.category]||0)+Number(e.amount); });
+    return m;
+  }
+
+  function renderCrumb(){
+    var el=document.getElementById("crumbBar"),trip=activeTrip();
+    if(!trip){ el.innerHTML='<span class="crumb-none">No active trip — open Settings to get started</span>'; return; }
+    var co=companyName(trip.companyId);
+    el.innerHTML=(co?'<span class="crumb-company">'+co+'</span><span class="crumb-sep"> › </span>':'')+
+      '<span class="crumb-trip">'+trip.name+'</span>';
+  }
+
+  function populateCatSelect(){
+    var sel=document.getElementById("expCat"),cur=sel.value; sel.innerHTML="";
+    state.categories.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; if(c===cur) o.selected=true; sel.appendChild(o); });
+  }
+  function populateFilterCat(){
+    var sel=document.getElementById("filterCat"),cur=sel.value;
+    sel.innerHTML='<option value="all">All categories</option>';
+    state.categories.forEach(function(c){ var o=document.createElement("option"); o.value=c; o.textContent=c; if(c===cur) o.selected=true; sel.appendChild(o); });
+  }
+
+  function renderTxnList(){
+    var trip=activeTrip();
+    var list=document.getElementById("txnList"),count=document.getElementById("txnCount");
+    if(!trip){ list.innerHTML="<p class='empty'>No active trip selected.</p>"; count.textContent=""; return; }
+    var typeF=document.getElementById("filterType").value;
+    var catF=document.getElementById("filterCat").value;
+    var sort=document.getElementById("sortBy").value;
+    var all=[];
+    if(typeF!=="expense") trip.received.forEach(function(r){ all.push({type:"received",id:r.id,amount:Number(r.amount),note:r.note,date:r.date}); });
+    if(typeF!=="received") trip.expenses.forEach(function(e){
+      if(catF==="all"||e.category===catF) all.push({type:"expense",id:e.id,amount:Number(e.amount),note:e.note,date:e.date,category:e.category});
+    });
+    all.sort(function(a,b){
+      if(sort==="date-desc") return(b.date||"").localeCompare(a.date||"");
+      if(sort==="date-asc")  return(a.date||"").localeCompare(b.date||"");
+      if(sort==="amount-desc") return b.amount-a.amount;
+      if(sort==="amount-asc")  return a.amount-b.amount;
+      return 0;
+    });
+    count.textContent=all.length+" item"+(all.length!==1?"s":"");
+    if(!all.length){ list.innerHTML="<p class='empty'>No transactions match your filters.</p>"; return; }
+    list.innerHTML=all.map(function(t){
+      var isR=t.type==="received"; var lbl=isR?"Received":t.category;
+      var amtCls=isR?"amount-recv":"amount-exp"; var sign=isR?"+":"−";
+      return '<div class="txn">'+
+        '<div>'+
+          '<span class="badge '+(isR?"badge-recv":"badge-exp")+'">'+lbl+'</span>'+
+          (t.note?'<span style="margin-left:8px;">'+t.note+'</span>':'')+
+          '<div class="txn-meta">'+(fmtDate(t.date)||"—")+'</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:6px;">'+
+          '<span class="'+amtCls+'">'+sign+peso(t.amount)+'</span>'+
+          '<button class="btn-danger" data-type="'+t.type+'" data-id="'+t.id+'">✕</button>'+
+        '</div></div>';
+    }).join("");
+    list.querySelectorAll(".btn-danger").forEach(function(el){
+      el.addEventListener("click",function(){
+        var tp=el.dataset.type,id=el.dataset.id,trip=activeTrip();
+        if(tp==="received") trip.received=trip.received.filter(function(r){ return r.id!==id; });
+        else trip.expenses=trip.expenses.filter(function(e){ return e.id!==id; });
+        save(); renderTxnList();
+      });
+    });
+  }
+
+  function renderHistory(){
+    var el=document.getElementById("histList");
+    var allTrips=Object.keys(state.trips).map(function(tid){ return state.trips[tid]; });
+    if(!allTrips.length){ el.innerHTML="<p class='empty'>No trips recorded yet.</p>"; return; }
+
+    // sort by most recent activity or creation order
+    allTrips.sort(function(a,b){
+      var aDate=getLastDate(a), bDate=getLastDate(b);
+      return bDate.localeCompare(aDate);
+    });
+
+    el.innerHTML=allTrips.map(function(trip){
+      var t=totals(trip);
+      var co=companyName(trip.companyId);
+      var txnCount=trip.received.length+trip.expenses.length;
+      var balCls=t.balance>=0?"amount-recv":"amount-exp";
+      var lastDate=getLastDate(trip);
+      return '<div class="hist-item">'+
+        '<div class="hist-top">'+
+          '<div>'+
+            '<div class="hist-name">'+trip.name+'</div>'+
+            (co?'<div class="hist-co">'+co+'</div>':'')+
+          '</div>'+
+          '<span class="hist-view" data-id="'+trip.id+'">View report →</span>'+
+        '</div>'+
+        '<div class="hist-amounts">'+
+          '<div class="hist-amt">Received: <span class="amount-recv">'+peso(t.recv)+'</span></div>'+
+          '<div class="hist-amt">Spent: <span class="amount-exp">'+peso(t.exp)+'</span></div>'+
+          '<div class="hist-amt">Balance: <span class="'+balCls+'">'+peso(t.balance)+'</span></div>'+
+        '</div>'+
+        '<div class="hist-txn-count">'+txnCount+' transaction'+(txnCount!==1?'s':'')+(lastDate?' · Last entry '+fmtDate(lastDate):'')+'</div>'+
+      '</div>';
+    }).join("");
+
+    el.querySelectorAll(".hist-view").forEach(function(link){
+      link.addEventListener("click",function(){
+        state.dashTripId=link.dataset.id;
+        save();
+        switchPage("dashboard");
+      });
+    });
+  }
+
+  function getLastDate(trip){
+    var dates=[];
+    trip.received.forEach(function(r){ if(r.date) dates.push(r.date); });
+    trip.expenses.forEach(function(e){ if(e.date) dates.push(e.date); });
+    if(!dates.length) return "";
+    return dates.sort().pop();
+  }
+
+  function renderCompanyList(){
+    var el=document.getElementById("companyList"),ids=Object.keys(state.companies);
+    if(!ids.length){ el.innerHTML="<p class='empty'>No companies yet.</p>"; return; }
+    el.innerHTML=ids.map(function(cid){
+      var co=state.companies[cid],tc=tripsForCompany(cid).length;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--bd);font-size:13px;">'+
+        '<div><span style="font-weight:600;">'+co.name+'</span><span style="margin-left:8px;font-size:11px;color:var(--text2);">'+tc+' trip'+(tc!==1?'s':'')+'</span></div>'+
+        '<button class="btn-danger" data-del="'+cid+'">Remove</button></div>';
+    }).join("");
+    el.querySelectorAll(".btn-danger").forEach(function(b){
+      b.addEventListener("click",function(){
+        var cid=b.dataset.del;
+        if(tripsForCompany(cid).length>0){ alert("Remove all trips under this company first."); return; }
+        if(!confirm("Delete \""+state.companies[cid].name+"\"?")) return;
+        delete state.companies[cid]; save(); render();
+      });
+    });
+  }
+
+  function populateTripCompanySelect(){
+    var sel=document.getElementById("newTripCompany"); sel.innerHTML="";
+    var ids=Object.keys(state.companies);
+    if(!ids.length){ sel.innerHTML='<option value="">— add a company first —</option>'; return; }
+    ids.forEach(function(cid){ var o=document.createElement("option"); o.value=cid; o.textContent=state.companies[cid].name; sel.appendChild(o); });
+  }
+
+  function renderTripList(){
+    var el=document.getElementById("tripList"),cids=Object.keys(state.companies);
+    if(!cids.length){ el.innerHTML="<p class='empty'>Add a company first.</p>"; return; }
+    var html="";
+    cids.forEach(function(cid){
+      var tids=tripsForCompany(cid);
+      html+='<div class="company-section"><div class="company-label">'+state.companies[cid].name+'</div>';
+      if(!tids.length){ html+="<p class='empty'>No trips yet.</p>"; }
+      else tids.forEach(function(tid){
+        var trip=state.trips[tid],t=totals(trip),isA=tid===state.activeTripId;
+        html+='<div class="trip-item"><div class="trip-item-top">'+
+          '<span class="trip-link" data-id="'+tid+'">'+trip.name+'</span>'+
+          (isA?'<span class="pill pill-active" style="margin-left:6px;">active</span>':'')+
+          '<button class="btn-danger" data-del="'+tid+'" style="margin-left:auto;">Remove</button>'+
+          '</div><div class="trip-stats">recv '+peso(t.recv)+' · spent '+peso(t.exp)+' · bal '+peso(t.balance)+'</div></div>';
+      });
+      html+='</div>';
+    });
+    el.innerHTML=html;
+    el.querySelectorAll(".trip-link").forEach(function(n){
+      n.addEventListener("click",function(){ state.activeTripId=n.dataset.id; state.dashTripId=n.dataset.id; save(); render(); closeSettings(); });
+    });
+    el.querySelectorAll(".btn-danger").forEach(function(b){
+      b.addEventListener("click",function(){
+        var tid=b.dataset.del;
+        if(!confirm("Delete \""+state.trips[tid].name+"\"? This cannot be undone.")) return;
+        delete state.trips[tid];
+        if(state.activeTripId===tid) state.activeTripId=Object.keys(state.trips)[0]||null;
+        if(state.dashTripId===tid) state.dashTripId=state.activeTripId;
+        save(); render();
+      });
+    });
+  }
+
+  function renderCatList(){
+    var el=document.getElementById("catList");
+    if(!state.categories.length){ el.innerHTML="<p class='empty'>No categories.</p>"; return; }
+    el.innerHTML=state.categories.map(function(c){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--bd);font-size:13px;">'+
+        '<span>'+c+'</span><button class="btn-danger" data-cat="'+c+'">Remove</button></div>';
+    }).join("");
+    el.querySelectorAll(".btn-danger").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(state.categories.length<=1) return;
+        state.categories=state.categories.filter(function(x){ return x!==b.dataset.cat; });
+        save(); render();
+      });
+    });
+  }
+
+  function populateDashSelect(){
+    var sel=document.getElementById("dashTripSelect"); sel.innerHTML="";
+    var cids=Object.keys(state.companies),hasOpts=false;
+    cids.forEach(function(cid){
+      var tids=tripsForCompany(cid); if(!tids.length) return;
+      var grp=document.createElement("optgroup"); grp.label=state.companies[cid].name;
+      tids.forEach(function(tid){
+        var o=document.createElement("option"); o.value=tid; o.textContent=state.trips[tid].name;
+        if(tid===state.dashTripId) o.selected=true; grp.appendChild(o); hasOpts=true;
+      });
+      sel.appendChild(grp);
+    });
+    if(!hasOpts){ var o=document.createElement("option"); o.textContent="— no trips yet —"; sel.appendChild(o); }
+  }
+
+  function renderDashboard(){
+    populateDashSelect();
+    var trip=dashTrip(),dash=document.getElementById("dashContent");
+    if(!trip){ dash.innerHTML="<div class='card'><p class='empty'>Create a trip in Settings first.</p></div>"; return; }
+    var t=totals(trip),cats=byCategory(trip);
+    var catEntries=Object.entries(cats).sort(function(a,b){ return b[1]-a[1]; });
+    var balCls=t.balance>=0?"amount-bal":"amount-bal negative";
+    var html='<div class="metrics-grid">'+
+      '<div class="metric"><div class="metric-label">Received</div><div class="metric-value amount-recv">'+peso(t.recv)+'</div></div>'+
+      '<div class="metric"><div class="metric-label">Spent</div><div class="metric-value amount-exp">'+peso(t.exp)+'</div></div>'+
+      '<div class="metric"><div class="metric-label">Cash on Hand</div><div class="metric-value '+balCls+'">'+peso(t.balance)+'</div></div>'+
+    '</div>';
+    if(catEntries.length){
+      var h=Math.max(160,catEntries.length*42+50);
+      html+='<div class="card" style="margin-bottom:.85rem;"><div class="card-head">Spending by Category</div>'+
+        '<div style="position:relative;height:'+h+'px;"><canvas id="catChart" aria-label="Bar chart">'+
+          catEntries.map(function(c){ return c[0]+": "+peso(c[1]); }).join(", ")+
+        '</canvas></div></div>';
+    } else {
+      html+='<div class="card" style="margin-bottom:.85rem;"><p class="empty">No expenses logged yet.</p></div>';
+    }
+    html+='<div class="card"><div class="card-head">Breakdown</div>';
+    if(catEntries.length){
+      html+=catEntries.map(function(c){
+        var pct=t.exp>0?Math.round((c[1]/t.exp)*100):0;
+        return '<div class="cat-row">'+
+          '<span style="min-width:80px;font-weight:500;">'+c[0]+'</span>'+
+          '<div class="cat-bar-wrap"><div class="cat-bar" style="width:'+pct+'%"></div></div>'+
+          '<span style="min-width:36px;text-align:right;color:var(--text2);font-size:12px;">'+pct+'%</span>'+
+          '<span class="mono" style="min-width:100px;text-align:right;font-size:13px;font-weight:700;color:var(--red);">'+peso(c[1])+'</span>'+
+        '</div>';
+      }).join("");
+    } else { html+='<p class="empty">Nothing to show yet.</p>'; }
+    html+='</div>';
+    dash.innerHTML=html;
+    if(catEntries.length){
+      if(chartInstance){ chartInstance.destroy(); chartInstance=null; }
+      chartInstance=new Chart(document.getElementById("catChart"),{
+        type:"bar",
+        data:{
+          labels:catEntries.map(function(c){ return c[0]; }),
+          datasets:[{label:"Spent",data:catEntries.map(function(c){ return Math.round(c[1]*100)/100; }),backgroundColor:"#3B5CF5",borderRadius:5}]
+        },
+        options:{
+          indexAxis:"y",responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false}},
+          scales:{
+            x:{ticks:{color:"#9CA3AF",font:{size:11},callback:function(v){ return "₱"+v.toLocaleString(); }},grid:{color:"rgba(0,0,0,0.05)"},border:{color:"transparent"}},
+            y:{ticks:{color:"#6B7280",font:{size:12}},grid:{display:false},border:{color:"transparent"}}
+          }
+        }
+      });
+    }
+  }
+
+  function render(){
+    renderCrumb(); populateCatSelect(); populateFilterCat(); populateTripCompanySelect();
+    renderTxnList(); renderCompanyList(); renderTripList(); renderCatList();
+    var dash=document.getElementById("page-dashboard");
+    var hist=document.getElementById("page-history");
+    if(dash.style.display!=="none") renderDashboard();
+    if(hist.style.display!=="none") renderHistory();
+  }
+
+  var pages=["log","dashboard","history"];
+  function switchPage(name){
+    pages.forEach(function(p){ document.getElementById("page-"+p).style.display=p===name?"":"none"; });
+    document.querySelectorAll(".nav-pill").forEach(function(pill){ pill.classList.toggle("active",pill.dataset.page===name); });
+    if(name==="dashboard") renderDashboard();
+    if(name==="history") renderHistory();
+  }
+
+  document.querySelectorAll(".nav-pill").forEach(function(pill){
+    pill.addEventListener("click",function(){ switchPage(pill.dataset.page); });
+  });
+
+  // print
+  document.getElementById("printBtn").addEventListener("click",function(){
+    var trip=dashTrip(); if(!trip) return;
+    var co=companyName(trip.companyId);
+    var now=new Date(); var mm=String(now.getMonth()+1).padStart(2,"0"); var dd=String(now.getDate()).padStart(2,"0"); var yy=String(now.getFullYear()).slice(2);
+    var slug=(co?co+"_":"")+trip.name+"_"+mm+"-"+dd+"-"+yy;
+    var safe=slug.replace(/[^a-zA-Z0-9_\-]/g,"_");
+    document.getElementById("printTitle").textContent=(co?co+" – ":"")+trip.name;
+    document.getElementById("printMeta").textContent="Expense Liquidation Report · Exported "+mm+"/"+dd+"/"+yy;
+    var prev=document.title;
+    document.title=safe;
+    window.print();
+    document.title=prev;
+  });
+
+  // drawer
+  function openSettings(){ var ov=document.getElementById("drawerOverlay"); ov.style.display="flex"; requestAnimationFrame(function(){ ov.classList.add("open"); }); }
+  function closeSettings(){ var ov=document.getElementById("drawerOverlay"); ov.classList.remove("open"); setTimeout(function(){ ov.style.display="none"; },220); }
+  document.getElementById("openSettings").addEventListener("click",openSettings);
+  document.getElementById("closeSettings").addEventListener("click",closeSettings);
+  document.getElementById("drawerOverlay").addEventListener("click",function(e){ if(e.target===this) closeSettings(); });
+
+  document.querySelectorAll(".drawer-tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      var stab=tab.dataset.stab;
+      document.querySelectorAll(".drawer-tab").forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      ["companies","trips","categories"].forEach(function(k){ document.getElementById("stab-"+k).style.display=k===stab?"":"none"; });
+    });
+  });
+
+  ["filterType","filterCat","sortBy"].forEach(function(id){ document.getElementById(id).addEventListener("change",renderTxnList); });
+  document.getElementById("clearFilters").addEventListener("click",function(){
+    document.getElementById("filterType").value="all";
+    document.getElementById("filterCat").value="all";
+    document.getElementById("sortBy").value="date-desc";
+    renderTxnList();
+  });
+
+  document.getElementById("dashTripSelect").addEventListener("change",function(){ state.dashTripId=this.value; save(); renderDashboard(); });
+
+  document.getElementById("addCompany").addEventListener("click",function(){
+    var name=document.getElementById("newCompanyName").value.trim(); if(!name) return;
+    var id=uid(); state.companies[id]={id:id,name:name};
+    document.getElementById("newCompanyName").value=""; save(); render();
+  });
+
+  document.getElementById("addTrip").addEventListener("click",function(){
+    var name=document.getElementById("newTripName").value.trim();
+    var cid=document.getElementById("newTripCompany").value;
+    if(!name||!cid) return;
+    var tid=uid(); state.trips[tid]={id:tid,name:name,companyId:cid,received:[],expenses:[]};
+    state.activeTripId=tid; state.dashTripId=tid;
+    document.getElementById("newTripName").value=""; save(); render();
+  });
+
+  document.getElementById("recvDate").value=today();
+  document.getElementById("expDate").value=today();
+
+  document.getElementById("addRecv").addEventListener("click",function(){
+    var trip=activeTrip(); if(!trip) return;
+    var amt=parseFloat(document.getElementById("recvAmt").value); if(!amt||amt<=0) return;
+    trip.received.push({id:uid(),amount:amt,note:document.getElementById("recvNote").value.trim(),date:document.getElementById("recvDate").value||today()});
+    document.getElementById("recvAmt").value=""; document.getElementById("recvNote").value="";
+    save(); render();
+  });
+
+  document.getElementById("addExp").addEventListener("click",function(){
+    var trip=activeTrip(); if(!trip) return;
+    var amt=parseFloat(document.getElementById("expAmt").value); if(!amt||amt<=0) return;
+    trip.expenses.push({id:uid(),amount:amt,category:document.getElementById("expCat").value,note:document.getElementById("expNote").value.trim(),date:document.getElementById("expDate").value||today()});
+    document.getElementById("expAmt").value=""; document.getElementById("expNote").value="";
+    save(); render();
+  });
+
+  document.getElementById("addCat").addEventListener("click",function(){
+    var v=document.getElementById("newCat").value.trim();
+    if(!v||state.categories.indexOf(v)!==-1) return;
+    state.categories.push(v); document.getElementById("newCat").value=""; save(); render();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
